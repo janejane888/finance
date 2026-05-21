@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="บัญชีส่วนตัว">
+<title>บัญชีส่วนตัว</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f13;
+  --surface: #1a1a22;
+  --surface2: #23232e;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f5;
+  --text2: #9090a8;
+  --text3: #5a5a72;
+  --green: #22d07a;
+  --green-dim: rgba(34,208,122,0.12);
+  --red: #ff5a5a;
+  --red-dim: rgba(255,90,90,0.12);
+  --blue: #5b9eff;
+  --blue-dim: rgba(91,158,255,0.12);
+  --amber: #ffb140;
+  --amber-dim: rgba(255,177,64,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --radius: 14px;
+  --radius-sm: 8px;
+  font-size: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif; min-height: 100vh; padding-bottom: 80px; }
+
+/* Nav */
+.nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,15,19,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 0.5px solid var(--border2); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom); }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 4px 8px; cursor: pointer; color: var(--text3); font-size: 10px; gap: 4px; transition: color 0.2s; }
+.nav-item.active { color: var(--green); }
+.nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Pages */
+.page { display: none; padding: 16px; max-width: 500px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* Header */
+.page-header { padding: 20px 16px 8px; max-width: 500px; margin: 0 auto; }
+.page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+.page-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+/* Cards */
+.card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.card-title { font-size: 13px; color: var(--text2); margin-bottom: 12px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+
+/* Metric row */
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.metric { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.metric.full { grid-column: 1/-1; }
+.metric-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.metric-value { font-size: 24px; font-weight: 600; letter-spacing: -1px; line-height: 1; }
+.metric-value.green { color: var(--green); }
+.metric-value.red { color: var(--red); }
+.metric-value.blue { color: var(--blue); }
+.metric-value.amber { color: var(--amber); }
+.metric-unit { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* Form */
+label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 6px; margin-top: 14px; }
+label:first-child { margin-top: 0; }
+input, select { width: 100%; background: var(--surface2); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-size: 15px; font-family: inherit; padding: 10px 12px; outline: none; -webkit-appearance: none; }
+input:focus, select:focus { border-color: var(--blue); }
+select option { background: var(--surface2); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn { width: 100%; padding: 13px; border-radius: var(--radius-sm); border: none; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer; margin-top: 14px; transition: opacity 0.15s, transform 0.1s; }
+.btn:active { transform: scale(0.98); opacity: 0.85; }
+.btn-green { background: var(--green); color: #000; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 0.5px solid var(--border2); margin-top: 8px; }
+
+/* List items */
+.list-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 0.5px solid var(--border); }
+.list-item:last-child { border-bottom: none; padding-bottom: 0; }
+.list-item:first-child { padding-top: 0; }
+.item-left { flex: 1; min-width: 0; }
+.item-name { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.item-amt { font-size: 15px; font-weight: 500; white-space: nowrap; margin-left: 12px; }
+.item-amt.green { color: var(--green); }
+.item-amt.red { color: var(--red); }
+.del-btn { background: none; border: none; cursor: pointer; color: var(--text3); padding: 4px 8px; border-radius: 6px; font-size: 16px; margin-left: 4px; }
+.del-btn:hover { color: var(--red); background: var(--red-dim); }
+
+/* Badge */
+.badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; }
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); }
+.badge-purple { background: var(--purple-dim); color: var(--purple); }
+
+/* Progress */
+.progress-wrap { background: var(--surface2); border-radius: 20px; height: 6px; overflow: hidden; margin-top: 8px; }
+.progress-bar { height: 100%; border-radius: 20px; transition: width 0.4s ease; }
+
+/* Empty */
+.empty { text-align: center; color: var(--text3); font-size: 13px; padding: 28px 0; }
+
+/* Chart bars */
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 100px; margin-top: 8px; }
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.4s ease; min-height: 2px; }
+.bar-lbl { font-size: 9px; color: var(--text3); text-align: center; white-space: nowrap; }
+.bar-val { font-size: 10px; font-weight: 500; color: var(--text2); }
+
+/* Divider */
+.divider { border: none; border-top: 0.5px solid var(--border); margin: 12px 0; }
+
+/* Toast */
+#toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--surface2); border: 0.5px solid var(--border2); color: var(--text); font-size: 13px; padding: 10px 20px; border-radius: 20px; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 200; white-space: nowrap; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Saving goal add */
+.save-add-row { display: flex; gap: 8px; margin-top: 10px; }
+.save-add-row input { flex: 1; }
+.save-add-row button { padding: 10px 14px; border-radius: var(--radius-sm); border: 0.5px solid var(--green); background: var(--green-dim); color: var(--green); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; white-space: nowrap; }
+
+.section-gap { margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- SUMMARY PAGE -->
+<div class="page-header" id="hdr-summary">
+  <div class="page-title">สรุปการเงิน</div>
+  <div class="page-sub" id="summary-date"></div>
+</div>
+<div id="page-summary" class="page active">
+  <div class="metrics" id="metrics"></div>
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      รายการล่าสุด
+    </div>
+    <div id="recent-list"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      ค่าใช้จ่ายประจำ / เดือน
+    </div>
+    <div id="fixed-summary"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      เป้าหมายการเก็บเงิน
+    </div>
+    <div id="goals-summary"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+      ภาพรวมรายเดือน (6 เดือนล่าสุด)
+    </div>
+    <div class="bar-chart" id="monthly-chart"></div>
+  </div>
+</div>
+
+<!-- INCOME PAGE -->
+<div class="page-header" id="hdr-income" style="display:none">
+  <div class="page-title">รายรับ</div>
+  <div class="page-sub">บันทึกเงินที่ได้รับ</div>
+</div>
+<div id="page-income" class="page">
+  <div class="card">
+    <label>วันที่</label>
+    <input type="date" id="inc-date">
+    <div class="row2">
+      <div><label>หมวดหมู่</label><select id="inc-cat"><option>เงินเดือน</option><option>โบนัส</option><option>รายได้เสริม</option><option>ปันผล</option><option>ขายของ</option><option>อื่นๆ</option></select></div>
+      <div><label>จำนวน (บาท)</label><input type="number" id="inc-amt" placeholder="0" inputmode="decimal"></div>
+    </div>
+    <label>หมายเหตุ</label>
+    <input type="text" id="inc-desc" placeholder="รายละเอียด (ไม่บังคับ)">
+    <button class="btn btn-green" onclick="addIncome()">+ บันทึกรายรับ</button>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      รายการรายรับ
+    </div>
+    <div id="income-list"></div>
+  </div>
+</div>
+
+<!-- EXPENSE PAGE -->
+<div class="page-header" id="hdr-expense" style="display:none">
+  <div class="page-title">รายจ่าย</div>
+  <div class="page-sub">บันทึกค่าใช้จ่ายทั่วไป</div>
+</div>
+<div id="page-expense" class="page">
+  <div class="card">
+    <label>วันที่</label>
+    <input type="date" id="exp-date">
+    <div class="row2">
+      <div><label>หมวดหมู่</label><select id="exp-cat"><option>อาหาร</option><option>เดินทาง</option><option>ช้อปปิ้ง</option><option>สุขภาพ</option><option>บันเทิง</option><option>ค่าน้ำ-ไฟ</option><option>โทรศัพท์</option><option>ประกัน</option><option>อื่นๆ</option></select></div>
+      <div><label>จำนวน (บาท)</label><input type="number" id="exp-amt" placeholder="0" inputmode="decimal"></div>
+    </div>
+    <label>หมายเหตุ</label>
+    <input type="text" id="exp-desc" placeholder="รายละเอียด (ไม่บังคับ)">
+    <button class="btn btn-red" onclick="addExpense()">+ บันทึกรายจ่าย</button>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+      รายการรายจ่าย
+    </div>
+    <div id="expense-list"></div>
+  </div>
+</div>
+
+<!-- FIXED PAGE -->
+<div class="page-header" id="hdr-fixed" style="display:none">
+  <div class="page-title">ค่าใช้จ่ายประจำ</div>
+  <div class="page-sub">งวดบ้าน · รถ · บัตรเครดิต</div>
+</div>
+<div id="page-fixed" class="page">
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      ค่างวดบ้าน
+    </div>
+    <div class="row2">
+      <div><label>ค่างวด/เดือน (บาท)</label><input type="number" id="house-amt" placeholder="0" inputmode="decimal"></div>
+      <div><label>จ่ายทุกวันที่</label><input type="number" id="house-day" placeholder="1-31" min="1" max="31" inputmode="numeric"></div>
+    </div>
+    <input type="text" id="house-bank" placeholder="ชื่อธนาคาร / บัญชี" style="margin-top:10px">
+    <button class="btn btn-ghost" onclick="saveFixed('house')">บันทึก</button>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 4v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      ค่างวดรถ
+    </div>
+    <div class="row2">
+      <div><label>ค่างวด/เดือน (บาท)</label><input type="number" id="car-amt" placeholder="0" inputmode="decimal"></div>
+      <div><label>จ่ายทุกวันที่</label><input type="number" id="car-day" placeholder="1-31" min="1" max="31" inputmode="numeric"></div>
+    </div>
+    <input type="text" id="car-bank" placeholder="ไฟแนนซ์ / บัญชี" style="margin-top:10px">
+    <button class="btn btn-ghost" onclick="saveFixed('car')">บันทึก</button>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      บัตรเครดิต
+    </div>
+    <div id="cc-list" class="section-gap"></div>
+    <hr class="divider">
+    <label>ชื่อบัตร</label>
+    <input type="text" id="cc-name" placeholder="เช่น SCB Platinum, KBank Visa">
+    <div class="row2">
+      <div><label>ยอดที่ต้องจ่าย (บาท)</label><input type="number" id="cc-amt" placeholder="0" inputmode="decimal"></div>
+      <div><label>ครบกำหนดวันที่</label><input type="number" id="cc-due" placeholder="1-31" min="1" max="31" inputmode="numeric"></div>
+    </div>
+    <button class="btn btn-blue" onclick="addCC()">+ เพิ่มบัตร</button>
+  </div>
+</div>
+
+<!-- GOALS PAGE -->
+<div class="page-header" id="hdr-goals" style="display:none">
+  <div class="page-title">เป้าหมาย</div>
+  <div class="page-sub">เก็บเงินให้ถึงเป้าหมาย</div>
+</div>
+<div id="page-goals" class="page">
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      เพิ่มเป้าหมายใหม่
+    </div>
+    <label>ชื่อเป้าหมาย</label>
+    <input type="text" id="goal-name" placeholder="เช่น เงินสำรองต้นปีหน้า, ภาษี, ท่องเที่ยว">
+    <div class="row2">
+      <div><label>เป้าหมาย (บาท)</label><input type="number" id="goal-target" placeholder="0" inputmode="decimal"></div>
+      <div><label>กำหนดส่ง</label><input type="date" id="goal-deadline"></div>
+    </div>
+    <button class="btn btn-blue" onclick="addGoal()">+ เพิ่มเป้าหมาย</button>
+  </div>
+  <div id="goals-list"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-item active" onclick="showPage('summary')" id="nav-summary">
+    <svg viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8"/><rect x="10" y="9" width="4" height="12"/><rect x="17" y="5" width="4" height="16"/></svg>
+    สรุป
+  </div>
+  <div class="nav-item" onclick="showPage('income')" id="nav-income">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 5 5 12"/></svg>
+    รายรับ
+  </div>
+  <div class="nav-item" onclick="showPage('expense')" id="nav-expense">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="5 12 12 19 19 12"/></svg>
+    รายจ่าย
+  </div>
+  <div class="nav-item" onclick="showPage('fixed')" id="nav-fixed">
+    <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    ประจำ
+  </div>
+  <div class="nav-item" onclick="showPage('goals')" id="nav-goals">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    เป้าหมาย
+  </div>
+</nav>
+
+<script>
+const PAGES = ['summary','income','expense','fixed','goals'];
+const K = { inc:'fin2_inc', exp:'fin2_exp', fixed:'fin2_fixed', cc:'fin2_cc', goals:'fin2_goals' };
+
+let D = {
+  inc: JSON.parse(localStorage.getItem(K.inc)||'[]'),
+  exp: JSON.parse(localStorage.getItem(K.exp)||'[]'),
+  fixed: JSON.parse(localStorage.getItem(K.fixed)||'{}'),
+  cc: JSON.parse(localStorage.getItem(K.cc)||'[]'),
+  goals: JSON.parse(localStorage.getItem(K.goals)||'[]'),
+};
+
+function save(k){ localStorage.setItem(K[k], JSON.stringify(D[k])); }
+function fmt(n){ return Math.round(n).toLocaleString('th-TH'); }
+function today(){ return new Date().toISOString().split('T')[0]; }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+
+function showPage(id){
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p).classList.toggle('active',p===id);
+    const hdr = document.getElementById('hdr-'+p);
+    if(hdr) hdr.style.display = p===id ? '' : 'none';
+    document.getElementById('nav-'+p).classList.toggle('active',p===id);
+  });
+  if(id==='summary') renderSummary();
+  if(id==='income') renderList('income');
+  if(id==='expense') renderList('expense');
+  if(id==='fixed') renderFixed();
+  if(id==='goals') renderGoals();
+}
+
+/* ── INCOME ── */
+function addIncome(){
+  const amt = parseFloat(document.getElementById('inc-amt').value);
+  if(!amt||amt<=0) return toast('กรุณาใส่จำนวนเงิน');
+  D.inc.push({id:Date.now(), date:document.getElementById('inc-date').value||today(), cat:document.getElementById('inc-cat').value, desc:document.getElementById('inc-desc').value, amt});
+  save('inc');
+  document.getElementById('inc-amt').value='';
+  document.getElementById('inc-desc').value='';
+  renderList('income');
+  toast('บันทึกรายรับแล้ว ✓');
+}
+
+/* ── EXPENSE ── */
+function addExpense(){
+  const amt = parseFloat(document.getElementById('exp-amt').value);
+  if(!amt||amt<=0) return toast('กรุณาใส่จำนวนเงิน');
+  D.exp.push({id:Date.now(), date:document.getElementById('exp-date').value||today(), cat:document.getElementById('exp-cat').value, desc:document.getElementById('exp-desc').value, amt});
+  save('exp');
+  document.getElementById('exp-amt').value='';
+  document.getElementById('exp-desc').value='';
+  renderList('expense');
+  toast('บันทึกรายจ่ายแล้ว ✓');
+}
+
+function delItem(type, id){
+  D[type] = D[type].filter(i=>i.id!==id);
+  save(type);
+  renderList(type==='inc'?'income':'expense');
+  renderSummary();
+}
+
+function renderList(type){
+  const isInc = type==='income';
+  const arr = isInc ? D.inc : D.exp;
+  const el = document.getElementById(type+'-list');
+  if(!arr.length){ el.innerHTML='<div class="empty">ยังไม่มีรายการ</div>'; return; }
+  const sorted = [...arr].sort((a,b)=>b.date.localeCompare(a.date));
+  const key = isInc ? 'inc' : 'exp';
+  el.innerHTML = sorted.map(i=>`
+    <div class="list-item">
+      <div class="item-left">
+        <div class="item-name"><span class="badge ${isInc?'badge-green':'badge-red'}">${i.cat}</span> ${i.desc||''}</div>
+        <div class="item-sub">${i.date}</div>
+      </div>
+      <div class="item-amt ${isInc?'green':'red'}">${isInc?'+':'-'}${fmt(i.amt)}</div>
+      <button class="del-btn" onclick="delItem('${key}',${i.id})">✕</button>
+    </div>`).join('');
+}
+
+/* ── FIXED ── */
+function saveFixed(type){
+  if(type==='house'){
+    D.fixed.house = { amt:parseFloat(document.getElementById('house-amt').value)||0, day:parseInt(document.getElementById('house-day').value)||1, bank:document.getElementById('house-bank').value };
+  } else {
+    D.fixed.car = { amt:parseFloat(document.getElementById('car-amt').value)||0, day:parseInt(document.getElementById('car-day').value)||1, bank:document.getElementById('car-bank').value };
+  }
+  save('fixed');
+  toast('บันทึกแล้ว ✓');
+}
+
+function addCC(){
+  const name = document.getElementById('cc-name').value.trim();
+  if(!name) return toast('กรุณาใส่ชื่อบัตร');
+  const amt = parseFloat(document.getElementById('cc-amt').value)||0;
+  const due = parseInt(document.getElementById('cc-due').value)||1;
+  D.cc.push({id:Date.now(),name,amt,due});
+  save('cc');
+  document.getElementById('cc-name').value='';
+  document.getElementById('cc-amt').value='';
+  document.getElementById('cc-due').value='';
+  renderFixed();
+  toast('เพิ่มบัตรแล้ว ✓');
+}
+
+function delCC(id){ D.cc=D.cc.filter(c=>c.id!==id); save('cc'); renderFixed(); }
+
+function renderFixed(){
+  const h=D.fixed.house||{};
+  const c=D.fixed.car||{};
+  if(h.amt) document.getElementById('house-amt').value=h.amt;
+  if(h.day) document.getElementById('house-day').value=h.day;
+  if(h.bank) document.getElementById('house-bank').value=h.bank;
+  if(c.amt) document.getElementById('car-amt').value=c.amt;
+  if(c.day) document.getElementById('car-day').value=c.day;
+  if(c.bank) document.getElementById('car-bank').value=c.bank;
+  const el=document.getElementById('cc-list');
+  if(!D.cc.length){ el.innerHTML='<div class="empty" style="padding:12px 0">ยังไม่มีบัตรเครดิต</div>'; return; }
+  el.innerHTML=D.cc.map(c=>`
+    <div class="list-item">
+      <div class="item-left">
+        <div class="item-name">${c.name}</div>
+        <div class="item-sub">ครบกำหนดวันที่ ${c.due} ของทุกเดือน</div>
+      </div>
+      <div class="item-amt red">${fmt(c.amt)}</div>
+      <button class="del-btn" onclick="delCC(${c.id})">✕</button>
+    </div>`).join('');
+}
+
+/* ── GOALS ── */
+function addGoal(){
+  const name = document.getElementById('goal-name').value.trim();
+  const target = parseFloat(document.getElementById('goal-target').value);
+  if(!name||!target) return toast('กรุณากรอกชื่อและเป้าหมาย');
+  const deadline = document.getElementById('goal-deadline').value;
+  D.goals.push({id:Date.now(),name,target,deadline,saved:0});
+  save('goals');
+  document.getElementById('goal-name').value='';
+  document.getElementById('goal-target').value='';
+  document.getElementById('goal-deadline').value='';
+  renderGoals();
+  toast('เพิ่มเป้าหมายแล้ว ✓');
+}
+
+function addSaving(id){
+  const val = prompt('ใส่จำนวนเงินที่เก็บได้ (บาท):');
+  const amt = parseFloat(val);
+  if(!amt||amt<=0) return;
+  const g = D.goals.find(g=>g.id===id);
+  if(g){ g.saved = Math.min(g.target,(g.saved||0)+amt); save('goals'); renderGoals(); toast('+'+fmt(amt)+' บาท ✓'); }
+}
+
+function delGoal(id){ D.goals=D.goals.filter(g=>g.id!==id); save('goals'); renderGoals(); }
+
+function renderGoals(){
+  const el=document.getElementById('goals-list');
+  if(!D.goals.length){ el.innerHTML='<div class="card"><div class="empty">ยังไม่มีเป้าหมาย</div></div>'; return; }
+  el.innerHTML=D.goals.map(g=>{
+    const saved=g.saved||0;
+    const pct=Math.min(100,Math.round(saved/g.target*100));
+    const remain=g.target-saved;
+    let daysHtml='';
+    if(g.deadline){
+      const diff=Math.ceil((new Date(g.deadline)-new Date())/(864e5));
+      daysHtml=diff>0?`<span class="badge badge-amber">เหลือ ${diff} วัน</span>`:`<span class="badge badge-red">เลยกำหนดแล้ว</span>`;
+    }
+    const barColor=pct>=100?'var(--green)':pct>=60?'var(--blue)':pct>=30?'var(--amber)':'var(--red)';
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+        <div style="font-weight:500;font-size:15px">${g.name} ${daysHtml||''}</div>
+        <button class="del-btn" onclick="delGoal(${g.id})">✕</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-top:4px">
+        <span>เก็บแล้ว <span style="color:var(--text);font-weight:500">${fmt(saved)}</span> บาท</span>
+        <span>เป้า <span style="color:var(--text);font-weight:500">${fmt(g.target)}</span> บาท</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;background:${barColor}"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <span style="font-size:11px;color:var(--text3)">${pct}% ${remain>0?'· ขาดอีก '+fmt(remain)+' บาท':'· ครบเป้าแล้ว! 🎉'}</span>
+        <button style="background:var(--green-dim);color:var(--green);border:0.5px solid var(--green);border-radius:6px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer" onclick="addSaving(${g.id})">+ เพิ่มยอด</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── SUMMARY ── */
+function renderSummary(){
+  const now = new Date();
+  const mo = now.getMonth(); const yr = now.getFullYear();
+  document.getElementById('summary-date').textContent = now.toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+
+  const totalInc = D.inc.reduce((s,i)=>s+i.amt,0);
+  const totalExp = D.exp.reduce((s,i)=>s+i.amt,0);
+  const fixedMo = (D.fixed.house?.amt||0)+(D.fixed.car?.amt||0)+D.cc.reduce((s,c)=>s+c.amt,0);
+  const balance = totalInc-totalExp-fixedMo;
+
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">รายรับรวม</div><div class="metric-value green">${fmt(totalInc)}</div><div class="metric-unit">บาท</div></div>
+    <div class="metric"><div class="metric-label">รายจ่ายรวม</div><div class="metric-value red">${fmt(totalExp)}</div><div class="metric-unit">บาท</div></div>
+    <div class="metric"><div class="metric-label">ค่าใช้จ่ายประจำ/เดือน</div><div class="metric-value amber">${fmt(fixedMo)}</div><div class="metric-unit">บาท</div></div>
+    <div class="metric"><div class="metric-label">คงเหลือสุทธิ</div><div class="metric-value ${balance>=0?'blue':'red'}">${balance>=0?'+':''}${fmt(balance)}</div><div class="metric-unit">บาท</div></div>`;
+
+  // Recent 6
+  const all = [
+    ...D.inc.map(i=>({...i,type:'inc'})),
+    ...D.exp.map(i=>({...i,type:'exp'}))
+  ].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+  const recEl = document.getElementById('recent-list');
+  recEl.innerHTML = all.length ? all.map(i=>`
+    <div class="list-item">
+      <div class="item-left">
+        <div class="item-name"><span class="badge ${i.type==='inc'?'badge-green':'badge-red'}">${i.cat}</span> ${i.desc||''}</div>
+        <div class="item-sub">${i.date}</div>
+      </div>
+      <div class="item-amt ${i.type==='inc'?'green':'red'}">${i.type==='inc'?'+':'-'}${fmt(i.amt)}</div>
+    </div>`).join('') : '<div class="empty">ยังไม่มีรายการ</div>';
+
+  // Fixed summary
+  let fItems = [];
+  if(D.fixed.house?.amt) fItems.push(`<div class="list-item"><div class="item-left"><div class="item-name">ค่างวดบ้าน ${D.fixed.house.bank?'('+D.fixed.house.bank+')':''}</div><div class="item-sub">ทุกวันที่ ${D.fixed.house.day}</div></div><div class="item-amt amber">${fmt(D.fixed.house.amt)}</div></div>`);
+  if(D.fixed.car?.amt) fItems.push(`<div class="list-item"><div class="item-left"><div class="item-name">ค่างวดรถ ${D.fixed.car.bank?'('+D.fixed.car.bank+')':''}</div><div class="item-sub">ทุกวันที่ ${D.fixed.car.day}</div></div><div class="item-amt amber">${fmt(D.fixed.car.amt)}</div></div>`);
+  D.cc.forEach(c=>fItems.push(`<div class="list-item"><div class="item-left"><div class="item-name">${c.name}</div><div class="item-sub">ครบกำหนดวันที่ ${c.due}</div></div><div class="item-amt red">${fmt(c.amt)}</div></div>`));
+  document.getElementById('fixed-summary').innerHTML = fItems.length ? fItems.join('') : '<div class="empty">ยังไม่ได้ตั้งค่า</div>';
+
+  // Goals summary
+  const goalsEl = document.getElementById('goals-summary');
+  goalsEl.innerHTML = D.goals.length ? D.goals.map(g=>{
+    const pct=Math.min(100,Math.round((g.saved||0)/g.target*100));
+    const barColor=pct>=100?'var(--green)':pct>=60?'var(--blue)':pct>=30?'var(--amber)':'var(--red)';
+    return `<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${g.name}</span>
+        <span style="color:var(--text2)">${fmt(g.saved||0)} / ${fmt(g.target)} บ.</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%;background:${barColor}"></div></div>
+    </div>`;
+  }).join('') : '<div class="empty">ยังไม่มีเป้าหมาย</div>';
+
+  // Monthly chart (6 months)
+  const months=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(yr,mo-i,1);
+    const ym=d.toISOString().slice(0,7);
+    const mInc=D.inc.filter(x=>x.date.startsWith(ym)).reduce((s,x)=>s+x.amt,0);
+    const mExp=D.exp.filter(x=>x.date.startsWith(ym)).reduce((s,x)=>s+x.amt,0);
+    months.push({label:d.toLocaleDateString('th-TH',{month:'short'}),inc:mInc,exp:mExp});
+  }
+  const maxVal=Math.max(...months.map(m=>Math.max(m.inc,m.exp)),1);
+  const chartEl=document.getElementById('monthly-chart');
+  chartEl.innerHTML=months.map(m=>`
+    <div class="bar-wrap">
+      <div class="bar-val">${m.inc||m.exp?'':'–'}</div>
+      <div style="width:100%;display:flex;gap:2px;align-items:flex-end;flex:1">
+        <div class="bar" style="background:var(--green);opacity:0.8;height:${Math.round(m.inc/maxVal*80)}px;flex:1"></div>
+        <div class="bar" style="background:var(--red);opacity:0.8;height:${Math.round(m.exp/maxVal*80)}px;flex:1"></div>
+      </div>
+      <div class="bar-lbl">${m.label}</div>
+    </div>`).join('');
+}
+
+// Init
+document.getElementById('inc-date').value=today();
+document.getElementById('exp-date').value=today();
+document.getElementById('hdr-summary').style.display='';
+renderSummary();
+</script>
+</body>
+</html>
